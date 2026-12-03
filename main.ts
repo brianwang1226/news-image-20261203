@@ -10,7 +10,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ENTRY = new URL('./entry.png', import.meta.url);
@@ -24,6 +24,9 @@ assertWholePng(bytes);
 if (bytes.length > MAX_BYTES) {
   throw new Error(`entry.png is ${bytes.length} bytes, over the 1 MiB gate cap`);
 }
+// The grader always provides /output, but a local run may point at a fresh
+// directory: create it instead of failing on a missing folder.
+mkdirSync(OUT_DIR, { recursive: true });
 copyFileSync(ENTRY, join(OUT_DIR, 'entry.png'));
 console.error(
   `main.ts: copied entry.png (${bytes.length} bytes, ${WIDTH}x${HEIGHT}) to ` +
